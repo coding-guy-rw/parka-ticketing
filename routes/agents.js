@@ -151,4 +151,70 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// MOBILE APP LOGIN - For Swift App (Added this)
+router.post('/mobile-login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    console.log('📱 Agent MOBILE login attempt:', email);
+
+    // Validate input
+    if (!email || !password) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Email and password are required' 
+      });
+    }
+
+    const agent = await Agent.findOne({ email });
+    if (!agent) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Invalid email or password' 
+      });
+    }
+
+    // Check password
+    if (!(await agent.comparePassword(password))) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Invalid email or password' 
+      });
+    }
+
+    // Check if agent is active
+    if (agent.status === 'Inactive') {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Your account has been deactivated. Contact your manager.' 
+      });
+    }
+
+    console.log('✅ Agent MOBILE login successful:', agent.email);
+
+    // Return agent data (without password)
+    const agentResponse = agent.toJSON();
+    
+    res.json({ 
+      success: true, 
+      message: 'Mobile login successful', 
+      agent: {
+        id: agent._id,
+        name: agent.name,
+        email: agent.email,
+        organizationId: agent.organizationId,
+        status: agent.status
+      }
+      // No session creation for mobile apps - they handle auth locally
+    });
+    
+  } catch (error) {
+    console.error('❌ Agent MOBILE login error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Server error during login' 
+    });
+  }
+});
+
 module.exports = router;
