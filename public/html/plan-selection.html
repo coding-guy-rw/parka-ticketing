@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Plan - Parka Ticketing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/index.html">Parka Ticketing</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="text-center mb-5">
+                    <h2>Choose Your Plan</h2>
+                    <p class="lead">Select the plan that works best for your organization</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 plan-card">
+                            <div class="card-body text-center">
+                                <h4 class="card-title">Lifetime Plan</h4>
+                                <h2 class="text-primary">$300</h2>
+                                <p class="card-text">One-time payment</p>
+                                <ul class="list-unstyled mb-4">
+                                    <li>✓ Full system access forever</li>
+                                    <li>✓ No commission fees</li>
+                                    <li>✓ Priority support</li>
+                                    <li>✓ All features included</li>
+                                </ul>
+                                <button class="btn btn-primary" onclick="selectPlan('lifetime')">Select Plan</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 plan-card">
+                            <div class="card-body text-center">
+                                <h4 class="card-title">Commission Plan</h4>
+                                <h2 class="text-success">0% Commission*</h2>
+                                <p class="card-text">Pay as you go</p>
+                                <ul class="list-unstyled mb-4">
+                                    <li>✓ Free to start</li>
+                                    <li>✓ Pay per transaction</li>
+                                    <li>✓ Standard support</li>
+                                    <li>✓ All features included</li>
+                                </ul>
+                                <button class="btn btn-success" onclick="selectPlan('commission')">Select Plan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
