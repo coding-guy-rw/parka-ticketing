@@ -55,14 +55,14 @@ const authRoutes = require('./routes/auth');
 const organizationRoutes = require('./routes/organizations');
 const agentRoutes = require('./routes/agents');
 const tariffRoutes = require('./routes/tariff');
-const agentAuthRoutes = require('./routes/agent-auth');
+const agentAuthRoutes = require('./routes/agentAuth');
 
 // Use routes
 app.use('/api/auth', authRoutes);
 app.use('/api/organizations', organizationRoutes);
 app.use('/api/agents', agentRoutes);
 app.use('/api/tariff', tariffRoutes);
-app.use('/api/agent-auth', agentAuthRoutes);
+app.use('/api/agentAuth', agentAuthRoutes);
 
 // Route handlers for HTML pages
 app.get('/', (req, res) => {
