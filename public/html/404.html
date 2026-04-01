@@ -5,6 +5,111 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page Not Found - Parka Ticketing</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0B0F1A;
+            --ink-60: rgba(11,15,26,0.6);
+            --green: #1EE07F;
+            --navy: #0A2640;
+            --border: rgba(11,15,26,0.08);
+            --surface: #F8F9FB;
+        }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px; right: -300px;
+            width: 800px; height: 800px;
+            background: radial-gradient(ellipse, rgba(30,224,127,0.09), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .navbar {
+            background: rgba(255,255,255,0.85) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            height: 70px;
+        }
+        .navbar-brand {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.03em;
+            color: var(--ink) !important;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .navbar-brand::before {
+            content: '';
+            width: 8px; height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity:1; transform:scale(1); }
+            50%      { opacity:.5; transform:scale(1.4); }
+        }
+        .page-center {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            animation: fadeUp 0.6s ease both;
+        }
+        .num-404 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 8rem;
+            font-weight: 800;
+            letter-spacing: -0.06em;
+            line-height: 1;
+            color: var(--navy);
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .num-404 span { color: var(--green); }
+        h2 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+        }
+        .lead { color: var(--ink-60); font-size: 1rem; margin-bottom: 2rem; }
+        .btn-primary {
+            background: var(--green) !important;
+            border: none !important;
+            color: var(--ink) !important;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            border-radius: 50px !important;
+            padding: 12px 28px !important;
+            transition: all 0.25s !important;
+        }
+        .btn-primary:hover {
+            background: #12cc6a !important;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(30,224,127,0.4) !important;
+            color: var(--ink) !important;
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(20px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
@@ -13,13 +118,15 @@
         </div>
     </nav>
 
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-6 text-center">
-                <h1 class="display-1">404</h1>
-                <h2>Page Not Found</h2>
-                <p class="lead">The page you're looking for doesn't exist.</p>
-                <a href="/" class="btn btn-primary">Go Home</a>
+    <div class="page-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6 text-center">
+                    <div class="num-404">4<span>0</span>4</div>
+                    <h2>Page Not Found</h2>
+                    <p class="lead">The page you're looking for doesn't exist.</p>
+                    <a href="/" class="btn btn-primary">Go Home</a>
+                </div>
             </div>
         </div>
     </div>

@@ -3,174 +3,957 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Parka Ticketing</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="../css/style.css" rel="stylesheet">
+    <title>Dashboard — Parka</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --ink: #0B0F1A;
+            --ink-60: rgba(11,15,26,0.6);
+            --ink-20: rgba(11,15,26,0.08);
+            --green: #1EE07F;
+            --green-dim: #E8FBF1;
+            --navy: #0A2640;
+            --white: #FFFFFF;
+            --surface: #F8F9FB;
+            --border: rgba(11,15,26,0.08);
+            --radius: 16px;
+            --radius-lg: 24px;
+            --sidebar-w: 240px;
+            --topnav-h: 64px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+            background: var(--surface);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        /* ── TOPNAV ── */
+        .topnav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            height: var(--topnav-h);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.5rem;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .topnav-left { display: flex; align-items: center; gap: 0.75rem; }
+        .nav-logo {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800; font-size: 1.45rem; color: var(--ink);
+            text-decoration: none; letter-spacing: -0.03em;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .logo-dot {
+            width: 8px; height: 8px; background: var(--green); border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.4); }
+        }
+
+        /* hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column; justify-content: center; align-items: center;
+            gap: 5px; width: 36px; height: 36px; cursor: pointer;
+            border: 1px solid var(--border); border-radius: 8px; background: none;
+            flex-shrink: 0;
+        }
+        .hamburger span {
+            display: block; width: 16px; height: 2px;
+            background: var(--ink); border-radius: 2px;
+            transition: all 0.25s;
+        }
+        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        .topnav-right { display: flex; align-items: center; gap: 0.75rem; }
+        .org-chip {
+            display: flex; align-items: center; gap: 0.6rem;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 50px; padding: 6px 14px 6px 8px;
+            font-size: 0.85rem; font-weight: 500; color: var(--ink);
+        }
+        .org-chip .avatar {
+            width: 26px; height: 26px;
+            background: linear-gradient(135deg, var(--navy), #1a5276);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem; font-weight: 700; color: white;
+        }
+        /* hide org name text on very small screens */
+        .org-chip .org-label { font-weight: 600; }
+        .btn-logout {
+            font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+            color: var(--ink-60); background: none; border: 1.5px solid var(--border);
+            cursor: pointer; padding: 7px 16px; border-radius: 50px; transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-logout:hover { color: var(--ink); border-color: var(--ink); background: var(--ink-20); }
+        .btn-logout .logout-text { display: inline; }
+
+        /* ── LAYOUT ── */
+        .app-body { display: flex; padding-top: var(--topnav-h); min-height: 100vh; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: var(--sidebar-w); flex-shrink: 0;
+            position: fixed; top: var(--topnav-h); left: 0; bottom: 0;
+            background: var(--white); border-right: 1px solid var(--border);
+            padding: 1.5rem 1rem; overflow-y: auto;
+            transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+            z-index: 90;
+        }
+        .sidebar-label {
+            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.18em;
+            font-weight: 700; color: var(--ink-60); padding: 0 0.75rem; margin-bottom: 0.6rem;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.7rem 0.75rem; border-radius: 10px;
+            font-size: 0.88rem; font-weight: 500; color: var(--ink-60);
+            cursor: pointer; text-decoration: none; transition: all 0.2s; margin-bottom: 2px;
+        }
+        .nav-item:hover { background: var(--surface); color: var(--ink); }
+        .nav-item.active { background: var(--green-dim); color: #0d7a47; font-weight: 600; }
+        .nav-item.active .nav-icon { background: rgba(30,224,127,0.2); color: #0d9a50; }
+        .nav-icon {
+            width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; font-size: 0.85rem; flex-shrink: 0;
+            background: var(--surface); transition: all 0.2s;
+        }
+
+        /* sidebar overlay (mobile) */
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0; z-index: 89;
+            background: rgba(11,15,26,0.4); backdrop-filter: blur(2px);
+        }
+        .sidebar-overlay.visible { display: block; }
+
+        /* ── MAIN ── */
+        .main { margin-left: var(--sidebar-w); flex: 1; padding: 2.5rem; min-width: 0; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeUp 0.4s ease both; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            margin-bottom: 2rem; gap: 1rem; flex-wrap: wrap;
+        }
+        .page-eyebrow {
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.18em;
+            font-weight: 700; color: #0d9a50; margin-bottom: 0.3rem;
+        }
+        .page-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.9rem; font-weight: 800; letter-spacing: -0.04em;
+            color: var(--ink); line-height: 1.1;
+        }
+
+        /* ── KPI ROW ── */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem; margin-bottom: 1.75rem;
+        }
+        .kpi-card {
+            background: var(--white); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.5rem 1.75rem;
+            position: relative; overflow: hidden; transition: all 0.25s;
+        }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 16px 50px rgba(11,15,26,0.08); }
+        .kpi-card::before {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 100%; height: 3px; background: var(--green);
+        }
+        .kpi-card.navy::before { background: var(--navy); }
+        .kpi-card.amber::before { background: #f59e0b; }
+        .kpi-card.slate::before { background: #64748b; }
+        .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .kpi-icon {
+            width: 36px; height: 36px; background: var(--green-dim);
+            border-radius: 9px; display: flex; align-items: center; justify-content: center;
+            color: #0d9a50; font-size: 0.9rem;
+        }
+        .kpi-card.navy .kpi-icon { background: rgba(10,38,64,0.07); color: var(--navy); }
+        .kpi-card.amber .kpi-icon { background: #fef3c7; color: #d97706; }
+        .kpi-card.slate .kpi-icon { background: #f1f5f9; color: #64748b; }
+        .kpi-delta {
+            font-size: 0.72rem; font-weight: 700;
+            padding: 2px 8px; border-radius: 50px;
+        }
+        .kpi-delta.up { background: var(--green-dim); color: #0d7a47; }
+        .kpi-delta.neutral { background: var(--surface); color: var(--ink-60); }
+        .kpi-value {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.8rem; font-weight: 800; letter-spacing: -0.05em; color: var(--ink);
+            line-height: 1; margin-bottom: 0.3rem;
+        }
+        .kpi-label { font-size: 0.78rem; color: var(--ink-60); font-weight: 500; }
+
+        /* ── GRIDS ── */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.75rem; }
+        .grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.75rem; }
+
+        /* ── CARD ── */
+        .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border);
+            flex-wrap: wrap; gap: 0.5rem;
+        }
+        .card-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 0.95rem; font-weight: 700; color: var(--ink); letter-spacing: -0.02em;
+        }
+        .card-tag {
+            font-size: 0.72rem; color: var(--ink-60);
+            background: var(--surface); border: 1px solid var(--border);
+            padding: 3px 10px; border-radius: 50px;
+        }
+        .card-body { padding: 1.5rem 1.75rem; }
+
+        /* ── BAR CHART ── */
+        .chart-wrap {
+            display: flex; align-items: flex-end; gap: 8px;
+            height: 120px; padding: 0 0 0.5rem;
+        }
+        .bar-col {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; gap: 6px; height: 100%; justify-content: flex-end;
+        }
+        .bar {
+            width: 100%; border-radius: 6px 6px 0 0;
+            background: var(--surface); border: 1px solid var(--border);
+            transition: all 0.3s; cursor: pointer;
+        }
+        .bar.active { background: var(--green); border-color: var(--green); }
+        .bar.mid { background: rgba(30,224,127,0.4); border-color: rgba(30,224,127,0.3); }
+        .bar:hover { background: var(--navy); border-color: var(--navy); }
+        .bar-label { font-size: 0.65rem; color: var(--ink-60); font-weight: 500; white-space: nowrap; }
+        .chart-legend { display: flex; align-items: center; gap: 1.25rem; margin-top: 1rem; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--ink-60); }
+        .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+        /* ── OCCUPANCY RING ── */
+        .ring-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.5rem 0; }
+        .ring-svg { transform: rotate(-90deg); }
+        .ring-center { text-align: center; margin-top: 0.75rem; }
+        .ring-pct { font-family: 'Bricolage Grotesque', sans-serif; font-size: 2.2rem; font-weight: 800; letter-spacing: -0.05em; color: var(--ink); }
+        .ring-sub { font-size: 0.78rem; color: var(--ink-60); margin-top: 0.1rem; }
+        .occupancy-breakdown { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1.1rem; width: 100%; }
+        .occ-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; }
+        .occ-label { color: var(--ink-60); min-width: 48px; }
+        .occ-bar-wrap { flex: 1; margin: 0 0.65rem; height: 5px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+        .occ-bar-fill { height: 100%; border-radius: 3px; background: var(--green); }
+        .occ-val { font-weight: 700; color: var(--ink); min-width: 32px; text-align: right; }
+
+        /* ── TABLE ── */
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        thead tr { background: var(--surface); }
+        thead th {
+            padding: 0.8rem 1.25rem; text-align: left;
+            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+            font-weight: 700; color: var(--ink-60); border-bottom: 1px solid var(--border); white-space: nowrap;
+        }
+        tbody td { padding: 0.9rem 1.25rem; color: var(--ink); border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr { transition: background 0.15s; }
+        tbody tr:hover { background: var(--surface); }
+        .agent-name-cell { display: flex; align-items: center; gap: 0.75rem; }
+        .agent-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--navy), #1a5276);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.65rem; font-weight: 700; color: white; flex-shrink: 0;
+        }
+        .agent-name { font-weight: 600; color: var(--ink); }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: 700; }
+        .badge-active { background: var(--green-dim); color: #0d7a47; }
+        .badge-inactive { background: var(--surface); color: var(--ink-60); border: 1px solid var(--border); }
+        .badge-pending { background: #fef3c7; color: #d97706; }
+
+        /* ── LOCATION LIST ── */
+        .location-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .loc-row {
+            display: flex; align-items: center; gap: 0.9rem;
+            padding: 0.8rem 0.9rem; background: var(--surface);
+            border-radius: 10px; transition: all 0.2s;
+        }
+        .loc-row:hover { background: var(--green-dim); }
+        .loc-rank { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1rem; font-weight: 800; color: var(--ink-60); width: 18px; text-align: center; flex-shrink: 0; }
+        .loc-info { flex: 1; min-width: 0; }
+        .loc-name { font-size: 0.83rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .loc-zone { font-size: 0.7rem; color: var(--ink-60); margin-top: 1px; }
+        .loc-bar-wrap { width: 70px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+        .loc-bar-fill { height: 100%; border-radius: 3px; background: var(--green); }
+        .loc-rev { font-family: 'Bricolage Grotesque', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--ink); min-width: 60px; text-align: right; flex-shrink: 0; }
+
+        /* ── PLAN CARD ── */
+        .plan-card {
+            background: var(--navy); border-radius: var(--radius-lg);
+            padding: 1.75rem; color: white; position: relative; overflow: hidden; height: 100%;
+        }
+        .plan-card::before {
+            content: ''; position: absolute; top: -60px; right: -60px;
+            width: 180px; height: 180px;
+            background: radial-gradient(ellipse, rgba(30,224,127,0.15), transparent 70%);
+        }
+        .plan-card-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.18em; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 0.5rem; }
+        .plan-card-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; color: white; margin-bottom: 1.25rem; }
+        .plan-card-name span { color: var(--green); }
+        .plan-features { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .plan-feat { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: rgba(255,255,255,0.7); }
+        .plan-feat i { color: var(--green); font-size: 0.7rem; }
+        .plan-badge { display: inline-block; background: rgba(30,224,127,0.2); color: var(--green); font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 50px; border: 1px solid rgba(30,224,127,0.3); }
+
+        /* ── ACTIVITY FEED ── */
+        .activity-feed { display: flex; flex-direction: column; }
+        .activity-item { display: flex; gap: 0.9rem; padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-dot-wrap { display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+        .activity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+        .activity-dot.navy { background: var(--navy); }
+        .activity-dot.amber { background: #f59e0b; }
+        .activity-line { width: 1px; flex: 1; background: var(--border); margin-top: 4px; min-height: 12px; }
+        .activity-content { flex: 1; min-width: 0; }
+        .activity-text { font-size: 0.82rem; color: var(--ink); line-height: 1.5; }
+        .activity-text strong { font-weight: 600; }
+        .activity-time { font-size: 0.7rem; color: var(--ink-60); margin-top: 2px; }
+
+        /* ── AGENTS & TARIFF ── */
+        .action-btn {
+            background: none; border: 1px solid var(--border); border-radius: 8px;
+            padding: 5px 10px; font-size: 0.78rem; color: var(--ink-60); cursor: pointer;
+            transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+        }
+        .action-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+        .action-btn.danger:hover { background: #e53e3e; border-color: #e53e3e; }
+        .empty-state { text-align: center; padding: 4rem 2rem; }
+        .empty-icon { width: 64px; height: 64px; background: var(--surface); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--ink-60); margin: 0 auto 1.25rem; }
+        .empty-state h4 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--ink); margin-bottom: 0.4rem; }
+        .empty-state p { font-size: 0.88rem; color: var(--ink-60); margin-bottom: 1.5rem; }
+        .tariff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
+        .form-hint { font-size: 0.75rem; color: var(--ink-60); margin-top: 0.4rem; }
+        .form-control {
+            width: 100%; padding: 0.75rem 1rem; font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem; color: var(--ink); background: var(--surface);
+            border: 1.5px solid var(--border); border-radius: 10px; outline: none; transition: border-color 0.2s;
+        }
+        .form-control:focus { border-color: var(--green); background: var(--white); }
+        .tariff-info-box { background: linear-gradient(135deg, var(--green-dim), rgba(232,251,241,0.4)); border: 1px solid rgba(30,224,127,0.25); border-radius: var(--radius); padding: 1.5rem; }
+        .tariff-info-box h6 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 0.85rem; font-weight: 700; color: #0d7a47; margin-bottom: 0.75rem; }
+        #currentTariff { font-family: 'Bricolage Grotesque', sans-serif; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.05em; color: var(--ink); }
+        .tariff-sub { font-size: 0.8rem; color: var(--ink-60); margin-top: 0.25rem; }
+
+        /* ── BUTTONS ── */
+        .btn-primary {
+            font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600;
+            color: var(--ink); background: var(--green); border: none; cursor: pointer;
+            text-decoration: none; padding: 10px 22px; border-radius: 50px; transition: all 0.25s;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-primary:hover { background: #12cc6a; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(30,224,127,0.35); }
+        .btn-secondary {
+            font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500;
+            color: var(--ink-60); background: none; border: 1.5px solid var(--border);
+            cursor: pointer; padding: 10px 20px; border-radius: 50px; transition: all 0.2s;
+        }
+        .btn-secondary:hover { background: var(--surface); color: var(--ink); }
+
+        /* ── MODAL ── */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(11,15,26,0.5); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 1.5rem; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: 0 32px 100px rgba(11,15,26,0.2); width: 100%; max-width: 460px; animation: fadeUp 0.3s ease both; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); }
+        .modal-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.1rem; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+        .modal-close { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--ink-60); font-size: 0.8rem; transition: all 0.2s; }
+        .modal-close:hover { background: var(--surface); color: var(--ink); }
+        .modal-body { padding: 2rem; }
+        .modal-footer { padding: 1.25rem 2rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.75rem; }
+
+        /* ── TOAST ── */
+        .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 300; display: flex; flex-direction: column; gap: 0.5rem; max-width: calc(100vw - 3rem); }
+        .toast { background: var(--ink); color: white; padding: 0.85rem 1.25rem; border-radius: 12px; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.6rem; box-shadow: 0 8px 30px rgba(11,15,26,0.25); animation: fadeUp 0.3s ease both; }
+        .toast.success { background: #0d7a47; }
+        .toast.error { background: #c0392b; }
+
+        /* ════════════════════════════════════════
+           RESPONSIVE BREAKPOINTS
+        ════════════════════════════════════════ */
+
+        /* ── Large tablets / small laptops ── */
+        @media (max-width: 1200px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .kpi-value { font-size: 1.6rem; }
+        }
+
+        /* ── Tablets (sidebar collapses to drawer) ── */
+        @media (max-width: 960px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 8px 0 40px rgba(11,15,26,0.12);
+            }
+            .hamburger { display: flex; }
+            .main { margin-left: 0; }
+            .grid-3-1 { grid-template-columns: 1fr; }
+            .plan-card { height: auto; }
+        }
+
+        /* ── Tablets portrait ── */
+        @media (max-width: 768px) {
+            .main { padding: 1.5rem; }
+            .page-title { font-size: 1.6rem; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .tariff-grid { grid-template-columns: 1fr; }
+            /* hide bar chart labels to avoid overlap */
+            .bar-label { font-size: 0.6rem; }
+        }
+
+        /* ── Mobile landscape ── */
+        @media (max-width: 600px) {
+            .kpi-row { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+            .kpi-card { padding: 1.1rem 1.1rem; }
+            .kpi-value { font-size: 1.3rem; }
+            .kpi-label { font-size: 0.72rem; }
+            .org-chip .org-label { display: none; }
+            .btn-logout .logout-text { display: none; }
+            .btn-logout { padding: 7px 10px; }
+            .card-body { padding: 1.1rem; }
+            .card-header { padding: 1rem 1.1rem; }
+            .loc-bar-wrap { display: none; }
+            .modal-body { padding: 1.5rem; }
+            .modal-header { padding: 1.25rem 1.5rem; }
+            .modal-footer { padding: 1rem 1.5rem; }
+        }
+
+        /* ── Mobile portrait ── */
+        @media (max-width: 420px) {
+            :root { --topnav-h: 60px; }
+            .nav-logo { font-size: 1.25rem; }
+            .kpi-row { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+            .kpi-card { padding: 1rem; }
+            .kpi-value { font-size: 1.2rem; }
+            .kpi-icon { width: 28px; height: 28px; font-size: 0.75rem; }
+            .main { padding: 1rem; }
+            .page-title { font-size: 1.4rem; }
+            .chart-wrap { height: 90px; gap: 5px; }
+            .tariff-grid { grid-template-columns: 1fr; }
+            #currentTariff { font-size: 2rem; }
+            .btn-primary, .btn-secondary { font-size: 0.82rem; padding: 9px 16px; }
+            .toast-container { left: 1rem; right: 1rem; bottom: 1rem; }
+            /* stack table on tiny screens */
+            thead { display: none; }
+            tbody tr { display: flex; flex-direction: column; padding: 0.75rem; border-bottom: 1px solid var(--border); gap: 0.3rem; }
+            tbody td { padding: 0; border: none; font-size: 0.82rem; }
+            tbody td:first-child { margin-bottom: 0.25rem; }
+        }
+    </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="#">Parka Ticketing</a>
-            <div class="navbar-nav ms-auto">
-                <span class="navbar-text me-3" id="orgName"></span>
-                <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>
+
+<!-- TOPNAV -->
+<nav class="topnav">
+    <div class="topnav-left">
+        <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <a href="/" class="nav-logo"><span class="logo-dot"></span>Parka</a>
+    </div>
+    <div class="topnav-right">
+        <div class="org-chip">
+            <div class="avatar">CP</div>
+            <span class="org-label" id="orgName">My Organization</span>
+        </div>
+        <button class="btn-logout" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span class="logout-text"> Logout</span>
+        </button>
+    </div>
+</nav>
+
+<div class="app-body">
+
+    <!-- Sidebar overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-label">Menu</div>
+        <a class="nav-item active" onclick="showSection('overview', this)" href="#">
+            <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+            Overview
+        </a>
+        <a class="nav-item" onclick="showSection('agents', this)" href="#">
+            <div class="nav-icon"><i class="fas fa-users"></i></div>
+            Manage Agents
+        </a>
+        <a class="nav-item" onclick="showSection('tariff', this)" href="#">
+            <div class="nav-icon"><i class="fas fa-tag"></i></div>
+            Set Tariff
+        </a>
+    </aside>
+
+    <main class="main">
+
+        <!-- ═══════ OVERVIEW ═══════ -->
+        <div id="overview-section" class="section active">
+            <div class="page-header">
+                <div>
+                    <div class="page-eyebrow">Dashboard</div>
+                    <div class="page-title">Overview</div>
+                </div>
+                <div style="font-size:0.82rem;color:var(--ink-60);display:flex;align-items:center;gap:0.4rem;">
+                    <span style="width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block;animation:pulse 2s infinite;"></span>
+                    Live · April 2026
+                </div>
+            </div>
+
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+                        <span class="kpi-delta up">↑ 12.4%</span>
+                    </div>
+                    <div class="kpi-value">40,821 RWF</div>
+                    <div class="kpi-label">Revenue Today</div>
+                </div>
+                <div class="kpi-card navy">
+                    <div class="kpi-top">
+                        <div class="kpi-icon"><i class="fas fa-ticket"></i></div>
+                        <span class="kpi-delta up">↑ 8</span>
+                    </div>
+                    <div class="kpi-value">21</div>
+                    <div class="kpi-label">Active Tickets</div>
+                </div>
+                <div class="kpi-card amber">
+                    <div class="kpi-top">
+                        <div class="kpi-icon"><i class="fas fa-crown"></i></div>
+                        <span class="kpi-delta neutral"><span id="agentCount">—</span></span>
+                    </div>
+                    <div class="kpi-value" id="planTypeDisplay">—</div>
+                    <div class="kpi-label">Current Plan</div>
+                </div>
+                <div class="kpi-card slate">
+                    <div class="kpi-top">
+                        <div class="kpi-icon"><i class="fas fa-car"></i></div>
+                        <span class="kpi-delta up">↑ 3%</span>
+                    </div>
+                    <div class="kpi-value">78%</div>
+                    <div class="kpi-label">Avg. Occupancy</div>
+                </div>
+            </div>
+
+            <div class="grid-3-1">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Weekly Revenue</span>
+                        <span class="card-tag">Last 7 days</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-wrap">
+                            <div class="bar-col"><div class="bar mid" style="height:52%;"></div><div class="bar-label">Mon</div></div>
+                            <div class="bar-col"><div class="bar mid" style="height:65%;"></div><div class="bar-label">Tue</div></div>
+                            <div class="bar-col"><div class="bar mid" style="height:48%;"></div><div class="bar-label">Wed</div></div>
+                            <div class="bar-col"><div class="bar mid" style="height:78%;"></div><div class="bar-label">Thu</div></div>
+                            <div class="bar-col"><div class="bar active" style="height:100%;"></div><div class="bar-label">Fri</div></div>
+                            <div class="bar-col"><div class="bar mid" style="height:88%;"></div><div class="bar-label">Sat</div></div>
+                            <div class="bar-col"><div class="bar" style="height:58%;"></div><div class="bar-label">Sun</div></div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div>Today (peak)</div>
+                            <div class="legend-item"><div class="legend-dot" style="background:rgba(30,224,127,0.4);"></div>This week</div>
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--surface);border:1px solid var(--border);"></div>Prior week</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Occupancy</span>
+                        <span class="card-tag" style="color:#0d9a50;background:var(--green-dim);border-color:rgba(30,224,127,0.2);">● Live</span>
+                    </div>
+                    <div class="card-body" style="padding-top:1rem;">
+                        <div class="ring-wrap">
+                            <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface)" stroke-width="9"/>
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--green)" stroke-width="9"
+                                    stroke-dasharray="251.3" stroke-dashoffset="55.3" stroke-linecap="round"/>
+                            </svg>
+                            <div class="ring-center">
+                                <div class="ring-pct">78%</div>
+                                <div class="ring-sub">196 / 252 spaces</div>
+                            </div>
+                            <div class="occupancy-breakdown">
+                                <div class="occ-row">
+                                    <span class="occ-label">Zone A</span>
+                                    <div class="occ-bar-wrap"><div class="occ-bar-fill" style="width:92%;background:var(--navy);"></div></div>
+                                    <span class="occ-val">92%</span>
+                                </div>
+                                <div class="occ-row">
+                                    <span class="occ-label">Zone B</span>
+                                    <div class="occ-bar-wrap"><div class="occ-bar-fill" style="width:75%;"></div></div>
+                                    <span class="occ-val">75%</span>
+                                </div>
+                                <div class="occ-row">
+                                    <span class="occ-label">Zone C</span>
+                                    <div class="occ-bar-wrap"><div class="occ-bar-fill" style="width:61%;background:rgba(30,224,127,0.55);"></div></div>
+                                    <span class="occ-val">61%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Top Locations Today</span>
+                        <span class="card-tag">by revenue</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="location-list">
+                            <div class="loc-row">
+                                <span class="loc-rank">1</span>
+                                <div class="loc-info"><div class="loc-name">Lot 3 — Zone A</div><div class="loc-zone">Downtown · 84 spaces</div></div>
+                                <div class="loc-bar-wrap"><div class="loc-bar-fill" style="width:100%;"></div></div>
+                                <span class="loc-rev">3,840 RWF</span>
+                            </div>
+                            <div class="loc-row">
+                                <span class="loc-rank">2</span>
+                                <div class="loc-info"><div class="loc-name">Lot 1 — Zone B</div><div class="loc-zone">Midtown · 96 spaces</div></div>
+                                <div class="loc-bar-wrap"><div class="loc-bar-fill" style="width:78%;"></div></div>
+                                <span class="loc-rev">2,435 RWF</span>
+                            </div>
+                            <div class="loc-row">
+                                <span class="loc-rank">3</span>
+                                <div class="loc-info"><div class="loc-name">Lot 7 — Zone C</div><div class="loc-zone">Airport · 72 spaces</div></div>
+                                <div class="loc-bar-wrap"><div class="loc-bar-fill" style="width:55%;background:rgba(30,224,127,0.5);"></div></div>
+                                <span class="loc-rev">1,012 RWF</span>
+                            </div>
+                            <div class="loc-row">
+                                <span class="loc-rank">4</span>
+                                <div class="loc-info"><div class="loc-name">Lot 2 — Zone A</div><div class="loc-zone">Westside · 60 spaces</div></div>
+                                <div class="loc-bar-wrap"><div class="loc-bar-fill" style="width:29%;background:rgba(30,224,127,0.3);"></div></div>
+                                <span class="loc-rev">4,020 RWF</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Live Activity</span>
+                        <span class="card-tag" style="color:#0d9a50;background:var(--green-dim);border-color:rgba(30,224,127,0.2);">● Live</span>
+                    </div>
+                    <div class="card-body" style="padding-top:0.5rem;padding-bottom:0.5rem;">
+                        <div class="activity-feed">
+                            <div class="activity-item">
+                                <div class="activity-dot-wrap"><div class="activity-dot"></div><div class="activity-line"></div></div>
+                                <div class="activity-content"><div class="activity-text"><strong>James K.</strong> issued ticket · Zone A Lot 3 — <strong>323</strong></div><div class="activity-time">2 min ago</div></div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot-wrap"><div class="activity-dot navy"></div><div class="activity-line"></div></div>
+                                <div class="activity-content"><div class="activity-text"><strong>Amara N.</strong> closed session · Zone B Lot 1 — <strong>800</strong></div><div class="activity-time">5 min ago</div></div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot-wrap"><div class="activity-dot amber"></div><div class="activity-line"></div></div>
+                                <div class="activity-content"><div class="activity-text"><strong>Tariff updated</strong> — new rate 1,000/hr across all zones</div><div class="activity-time">18 min ago</div></div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot-wrap"><div class="activity-dot"></div><div class="activity-line"></div></div>
+                                <div class="activity-content"><div class="activity-text"><strong>Sophie M.</strong> issued ticket · Zone C Lot 7 — <strong>430</strong></div><div class="activity-time">24 min ago</div></div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot-wrap"><div class="activity-dot navy"></div></div>
+                                <div class="activity-content"><div class="activity-text"><strong>New agent added</strong> — David O. joined the team</div><div class="activity-time">1 hr ago</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-3-1">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Recent Transactions</span>
+                        <span class="card-tag">Today</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Ticket ID</th><th>Location</th><th>Agent</th><th>Duration</th><th>Amount</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:0.78rem;color:var(--ink-60);">#TKT-0091</td>
+                                    <td style="font-weight:600;">Zone A · Lot 3</td>
+                                    <td style="color:var(--ink-60);">Manzi</td>
+                                    <td style="color:var(--ink-60);">2h 24m</td>
+                                    <td style="font-weight:700;">1,210</td>
+                                    <td><span class="badge badge-active">Paid</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:0.78rem;color:var(--ink-60);">#TKT-0090</td>
+                                    <td style="font-weight:600;">Zone B · Lot 1</td>
+                                    <td style="color:var(--ink-60);">Mucyo</td>
+                                    <td style="color:var(--ink-60);">1h 42m</td>
+                                    <td style="font-weight:700;">800</td>
+                                    <td><span class="badge badge-active">Paid</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:0.78rem;color:var(--ink-60);">#TKT-0089</td>
+                                    <td style="font-weight:600;">Zone C · Lot 7</td>
+                                    <td style="color:var(--ink-60);">Rwema.</td>
+                                    <td style="color:var(--ink-60);">1h 00m</td>
+                                    <td style="font-weight:700;">700</td>
+                                    <td><span class="badge badge-pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:0.78rem;color:var(--ink-60);">#TKT-0088</td>
+                                    <td style="font-weight:600;">Zone A · Lot 2</td>
+                                    <td style="color:var(--ink-60);">David</td>
+                                    <td style="color:var(--ink-60);">3h 10m</td>
+                                    <td style="font-weight:700;">455</td>
+                                    <td><span class="badge badge-active">Paid</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:0.78rem;color:var(--ink-60);">#TKT-0087</td>
+                                    <td style="font-weight:600;">Zone B · Lot 1</td>
+                                    <td style="color:var(--ink-60);">Paul</td>
+                                    <td style="color:var(--ink-60);">0h 45m</td>
+                                    <td style="font-weight:700;">2,100</td>
+                                    <td><span class="badge badge-active">Paid</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="plan-card">
+                    <div class="plan-card-label">Your Plan</div>
+                    <div class="plan-card-name">Lifetime <span>Plan</span></div>
+                    <div class="plan-features">
+                        <div class="plan-feat"><i class="fas fa-check"></i> No ongoing fees</div>
+                        <div class="plan-feat"><i class="fas fa-check"></i> Unlimited agents</div>
+                        <div class="plan-feat"><i class="fas fa-check"></i> Real-time analytics</div>
+                        <div class="plan-feat"><i class="fas fa-check"></i> Mobile app included</div>
+                        <div class="plan-feat"><i class="fas fa-check"></i> Priority 24/7 support</div>
+                    </div>
+                    <div class="plan-badge">● Active</div>
+                </div>
             </div>
         </div>
-    </nav>
 
-    <div class="container-fluid mt-4">
-        <div class="row">
-            <!-- Sidebar -->
-            <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
-                <div class="position-sticky pt-3">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link active" href="#" onclick="showSection('overview')">
-                                Overview
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="showSection('agents')">
-                                Manage Agents
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="showSection('tariff')">
-                                Set Tariff
-                            </a>
-                        </li>
-                    </ul>
+        <!-- ═══════ AGENTS ═══════ -->
+        <div id="agents-section" class="section">
+            <div class="page-header">
+                <div>
+                    <div class="page-eyebrow">Team</div>
+                    <div class="page-title">Manage Agents</div>
                 </div>
-            </nav>
-
-            <!-- Main content -->
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-                <!-- Overview Section -->
-                <div id="overview-section" class="dashboard-section">
-                    <h2>Dashboard Overview</h2>
-                    <div class="row mt-4">
-                        <div class="col-md-4">
-                            <div class="card text-white bg-primary mb-3">
-                                <div class="card-body">
-                                    <h5 class="card-title" id="planTypeDisplay"></h5>
-                                    <p class="card-text">Current Plan</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="card text-white bg-success mb-3">
-                                <div class="card-body">
-                                    <h5 class="card-title" id="tariffDisplay">$0/hr</h5>
-                                    <p class="card-text">Current Tariff</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="card text-white bg-info mb-3">
-                                <div class="card-body">
-                                    <h5 class="card-title" id="agentCount">0</h5>
-                                    <p class="card-text">Total Agents</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <button class="btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Add Agent</button>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">All Agents</span>
+                    <span id="agentCountBadge" class="card-tag">0 total</span>
                 </div>
-
-                <!-- Agents Section -->
-                <div id="agents-section" class="dashboard-section" style="display: none;">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h2>Manage Agents</h2>
-                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAgentModal">
-                            Add Agent
-                        </button>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>Name</th>
-                                            <th>Email</th>
-                                            <th>Status</th>
-                                            <th>Created</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="agentsTable">
-                                        <!-- Agents will be loaded here -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="agentsTable">
+                            <tr><td colspan="5" style="padding:0;">
+                                <div class="empty-state">
+                                    <div class="empty-icon"><i class="fas fa-users"></i></div>
+                                    <h4>No agents yet</h4>
+                                    <p>Add your first agent to get the team started.</p>
+                                    <button class="btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Add Agent</button>
+                                </div>
+                            </td></tr>
+                        </tbody>
+                    </table>
                 </div>
+            </div>
+        </div>
 
-                <!-- Tariff Section -->
-                <div id="tariff-section" class="dashboard-section" style="display: none;">
-                    <h2 class="mb-4">Set Tariff Rate</h2>
-                    <div class="card">
-                        <div class="card-body">
+        <!-- ═══════ TARIFF ═══════ -->
+        <div id="tariff-section" class="section">
+            <div class="page-header">
+                <div>
+                    <div class="page-eyebrow">Configuration</div>
+                    <div class="page-title">Set Tariff Rate</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><span class="card-title">Hourly Rate</span></div>
+                <div class="card-body">
+                    <div class="tariff-grid">
+                        <div>
                             <form id="tariffForm">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label for="amountPerHour" class="form-label">Amount Per Hour ($)</label>
-                                            <input type="number" class="form-control" id="amountPerHour" 
-                                                   step="0.01" min="0" required>
-                                            <div class="form-text">Set the hourly rate for parking</div>
-                                        </div>
-                                        <button type="submit" class="btn btn-primary">Set Tariff</button>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="alert alert-info">
-                                            <h6>Current Tariff</h6>
-                                            <p id="currentTariff" class="mb-0">Not set</p>
-                                        </div>
-                                    </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="amountPerHour">Amount Per Hour ($)</label>
+                                    <input type="number" class="form-control" id="amountPerHour" step="0.01" min="0" placeholder="e.g. 5.00" required>
+                                    <div class="form-hint">Applied across all parking locations instantly.</div>
                                 </div>
+                                <button type="submit" class="btn-primary"><i class="fas fa-check"></i> Save Tariff</button>
                             </form>
                         </div>
+                        <div>
+                            <div class="tariff-info-box">
+                                <h6><i class="fas fa-circle-info" style="margin-right:0.4rem;"></i>Current Tariff</h6>
+                                <div id="currentTariff">Not set</div>
+                                <div class="tariff-sub" id="tariffSub"></div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </main>
-        </div>
-    </div>
-
-    <!-- Add Agent Modal -->
-    <div class="modal fade" id="addAgentModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Add New Agent</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="addAgentForm">
-                        <div class="mb-3">
-                            <label for="agentName" class="form-label">Name</label>
-                            <input type="text" class="form-control" id="agentName" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="agentEmail" class="form-label">Email</label>
-                            <input type="email" class="form-control" id="agentEmail" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="agentPassword" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="agentPassword" required minlength="6">
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary" onclick="addAgent()">Add Agent</button>
                 </div>
             </div>
         </div>
-    </div>
 
-    <script src="/js/script.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+</div>
+
+<!-- ADD AGENT MODAL -->
+<div class="modal-overlay" id="addAgentModal" onclick="handleOverlayClick(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span class="modal-title">Add New Agent</span>
+            <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="addAgentForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label class="form-label" for="agentName">Full Name</label>
+                    <input type="text" class="form-control" id="agentName" placeholder="Jane Smith" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="agentEmail">Email Address</label>
+                    <input type="email" class="form-control" id="agentEmail" placeholder="jane@example.com" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="agentPassword">Password</label>
+                    <input type="password" class="form-control" id="agentPassword" placeholder="Min. 6 characters" required minlength="6">
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn-primary" onclick="addAgent()"><i class="fas fa-plus"></i> Add Agent</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/script.js"></script>
+<script>
+    /* ── Sidebar toggle ── */
+    function toggleSidebar() {
+        const sb = document.getElementById('sidebar');
+        const ov = document.getElementById('sidebarOverlay');
+        const hb = document.getElementById('hamburger');
+        const open = sb.classList.toggle('open');
+        ov.classList.toggle('visible', open);
+        hb.classList.toggle('open', open);
+        document.body.style.overflow = open ? 'hidden' : '';
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('visible');
+        document.getElementById('hamburger').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    /* ── Section navigation ── */
+    function showSection(name, el) {
+        event.preventDefault();
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(name + '-section').classList.add('active');
+        el.classList.add('active');
+        closeSidebar(); // auto-close on mobile after navigation
+    }
+
+    /* ── Modal ── */
+    function openModal() { document.getElementById('addAgentModal').classList.add('open'); }
+    function closeModal() {
+        document.getElementById('addAgentModal').classList.remove('open');
+        document.getElementById('addAgentForm').reset();
+    }
+    function handleOverlayClick(e) { if (e.target === e.currentTarget) closeModal(); }
+
+    /* ── Toast ── */
+    function showToast(msg, type = 'success') {
+        const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-xmark';
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.innerHTML = `<i class="fas ${icon}"></i> ${msg}`;
+        document.getElementById('toastContainer').appendChild(t);
+        setTimeout(() => t.remove(), 3500);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const overlayEl = document.getElementById('addAgentModal');
+        overlayEl._bsShim = { hide: closeModal };
+        const _origGet = bootstrap.Modal.getInstance.bind(bootstrap.Modal);
+        bootstrap.Modal.getInstance = function(el) {
+            if (el && el._bsShim) return el._bsShim;
+            return _origGet(el);
+        };
+
+        parka.loadAgents = async function() {
+            try {
+                const res = await fetch('/api/agents');
+                const agents = await res.json();
+                const tbody = document.getElementById('agentsTable');
+                const countEl = document.getElementById('agentCount');
+                const badgeEl = document.getElementById('agentCountBadge');
+                if (countEl) countEl.textContent = agents.length + ' agents';
+                if (badgeEl) badgeEl.textContent = agents.length + ' total';
+                if (agents.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="padding:0;"><div class="empty-state"><div class="empty-icon"><i class="fas fa-users"></i></div><h4>No agents yet</h4><p>Add your first agent to get the team started.</p><button class="btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Add Agent</button></div></td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = agents.map(a => {
+                    const ini = a.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+                    const date = new Date(a.createdAt).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'});
+                    const active = a.status === 'Active';
+                    return `<tr>
+                        <td><div class="agent-name-cell"><div class="agent-avatar">${ini}</div><span class="agent-name">${a.name}</span></div></td>
+                        <td style="color:var(--ink-60);">${a.email}</td>
+                        <td><span class="badge ${active ? 'badge-active' : 'badge-inactive'}">${a.status}</span></td>
+                        <td style="color:var(--ink-60);">${date}</td>
+                        <td><button class="action-btn danger" onclick="deleteAgent('${a._id}')">Remove</button></td>
+                    </tr>`;
+                }).join('');
+            } catch(e) { console.error('Failed to load agents:', e); }
+        };
+
+        if (window.location.pathname === '/dashboard' || window.location.pathname.includes('dashboard.html')) {
+            parka.loadDashboardData();
+        }
+    });
+</script>
 </body>
 </html>

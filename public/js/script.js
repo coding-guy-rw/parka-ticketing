@@ -292,12 +292,12 @@ class ParkaTicketing {
             const tariffDisplay = document.getElementById('tariffDisplay');
 
             if (tariff) {
-                currentTariff.textContent = `$${tariff.amountPerHour}/hour`;
-                tariffDisplay.textContent = `$${tariff.amountPerHour}/hr`;
+                currentTariff.textContent = `${tariff.amountPerHour}/hour`;
+                tariffDisplay.textContent = `${tariff.amountPerHour}/hr`;
                 document.getElementById('amountPerHour').value = tariff.amountPerHour;
             } else {
                 currentTariff.textContent = 'Not set';
-                tariffDisplay.textContent = '$0/hr';
+                tariffDisplay.textContent = '0/hr';
             }
         } catch (error) {
             console.error('Failed to load tariff:', error);
